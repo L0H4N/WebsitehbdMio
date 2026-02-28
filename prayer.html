@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make a Wish 🙏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --dark-pink: #ff69b4;
+            --soft-pink: #ffe4e1;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--soft-pink);
+            font-family: 'Mali', cursive;
+            overflow: hidden; /* กันสกอร์บาร์จากหิมะ */
+        }
+
+        /* --- Snow Effect --- */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(to bottom, #ffe4e1, #ffffff);
+        }
+
+        .snow-container::before, .snow-container::after {
+            content: "";
+            position: absolute;
+            top: -100%;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(4px 4px at 20px 30px, #fff, transparent),
+                radial-gradient(6px 6px at 150px 150px, #fff, transparent),
+                radial-gradient(6px 6px at 250px 100px, #ffb6c1, transparent);
+            background-size: 400px 400px;
+            animation: snowFall 10s linear infinite;
+        }
+
+        @keyframes snowFall {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* --- Prayer Card --- */
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .prayer-card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 2px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            position: relative;
+            background-image: repeating-linear-gradient(#fff, #fff 30px, #f0f0f0 31px);
+            text-align: left;
+        }
+
+        /* ขอบกระดาษหยักๆ */
+        .prayer-card::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(-45deg, var(--soft-pink) 5px, transparent 0), 
+                        linear-gradient(45deg, var(--soft-pink) 5px, transparent 0);
+            background-size: 10px 10px;
+        }
+
+        h2 { 
+            color: var(--dark-pink); 
+            text-align: center;
+            margin-top: 0;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            border: none;
+            background: transparent;
+            font-family: 'Mali', cursive;
+            font-size: 1.15rem;
+            color: #444;
+            outline: none;
+            resize: none;
+            line-height: 31px;
+            padding: 0;
+            display: block;
+        }
+
+        .date-label {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 15px;
+        }
+
+        /* --- Buttons --- */
+        .btn-group {
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: var(--dark-pink);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Mali', cursive;
+            font-size: 1rem;
+            transition: 0.3s;
+            margin: 5px;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        button:hover {
+            background-color: #ff1493;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background-color: #999;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="snow-container"></div>
+
+    <div class="main-wrapper">
+        <div id="captureArea" class="prayer-card">
+            <h2>คำอธิษฐานของมิโอะ ✨</h2>
+            <textarea id="wishInput" placeholder="อธิษฐานอะไรดีนะ..."></textarea>
+            <div class="date-label">
+                วันที่ 4 มีนาคม 2569
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button onclick="takeSnap()">อธิษฐาน ❤️</button>
+            <button class="back-btn" onclick="window.location.href='page02.html'">กลับหน้าเมนู</button>
+        </div>
+    </div>
+
+    <script>
+        function takeSnap() {
+            const card = document.getElementById('captureArea');
+            const wish = document.getElementById('wishInput').value;
+
+            if (!wish.trim()) {
+                alert("อย่าลืมเขียนคำอธิษฐานก่อนน้าาา");
+                return;
+            }
+
+            // ใช้ html2canvas แปลง div เป็นรูปภาพ
+            html2canvas(card, {
+                backgroundColor: "#ffe4e1", // ให้พื้นหลังรูปเป็นสีเดียวกับเว็บ
+                scale: 2 // เพิ่มความชัด
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'My-Birthday-Wish.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                
+                alert("บันทึกคำอธิษฐานลงเครื่องเรียบร้อยแล้วนะ! ขอให้สมหวังทุกประการเลยครับ ✨");
+            });
+        }
+    </script>
+</body>
+</html>

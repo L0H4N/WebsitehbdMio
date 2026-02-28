@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Nong Mio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="snow-container"></div>
+    
+    <section id="index" class="page active">
+        <div class="container-index">
+            <div class="cake-side">
+                <div class="cake-container">
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="cake-top"></div>
+                    <div class="cake-middle"></div>
+                    <div class="cake-bottom"></div>
+                </div>
+            </div>
+            <div class="hero-text">
+                <h1>Happy Birthday To Mio!</h1>
+                <p>สุขสันต์วันเกิด 19 ขวบนะครับคุณแฟน มีความสุขมากๆนะ</p>
+                <button onclick="nav('page1')">Click Here ❤️</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="page1" class="page">
+        <div class="pin-container">
+            <h2>ใส่รหัสผ่าน</h2>
+            <p>(PIN 6 ตัว)🎂</p>
+            <div class="pin-display" id="pinDisplay">_ _ _ _ _ _</div>
+            <div class="pin-grid">
+                <div class="num-btn" onclick="pressPin('1')">1</div>
+                <div class="num-btn" onclick="pressPin('2')">2</div>
+                <div class="num-btn" onclick="pressPin('3')">3</div>
+                <div class="num-btn" onclick="pressPin('4')">4</div>
+                <div class="num-btn" onclick="pressPin('5')">5</div>
+                <div class="num-btn" onclick="pressPin('6')">6</div>
+                <div class="num-btn" onclick="pressPin('7')">7</div>
+                <div class="num-btn" onclick="pressPin('8')">8</div>
+                <div class="num-btn" onclick="pressPin('9')">9</div>
+                <div class="num-btn" onclick="clearAll()" style="font-size: 0.9rem; background: #f8d7da;">Clear</div>
+                <div class="num-btn" onclick="pressPin('0')">0</div>
+                <div class="num-btn" onclick="deletePin()" style="background: #ffb6c1;">⌫</div>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

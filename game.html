@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Challenge Game 🃏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff69b4;
+            --bg-pink: #ffe4e1;
+            --card-back: #ff80ab;
+        }
+
+        body {
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; background-color: var(--bg-pink);
+            font-family: 'Mali', cursive; overflow-x: hidden;
+        }
+
+        /* --- Snow Effect --- */
+        .snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .snow-flake { position: absolute; top: -10px; background: white; border-radius: 50%; opacity: 0.8; filter: blur(1px); animation: snowFall linear infinite; }
+        @keyframes snowFall {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(105vh) translateX(50px); opacity: 0.3; }
+        }
+
+        /* --- Instruction Overlay --- */
+        #instructionOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal { background: white; padding: 30px; border-radius: 25px; width: 85%; max-width: 400px; text-align: center; }
+        .start-btn { background: var(--primary-pink); color: white; border: none; padding: 12px 30px; border-radius: 50px; font-family: 'Mali'; font-weight: bold; cursor: pointer; margin-top: 15px; }
+
+        /* --- Header --- */
+        .header { text-align: center; margin-bottom: 20px; }
+        .counter { font-weight: bold; color: var(--primary-pink); font-size: 1.2rem; }
+
+        /* --- Card Area --- */
+        .game-container {
+            position: relative;
+            width: 280px;
+            height: 380px;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 100%; height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.5s ease-in-out, opacity 0.5s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            left: 0;
+        }
+
+        .card.swapping { transform: scale(0.8) rotate(-10deg); opacity: 0; left: -300px; }
+        .card.is-flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; display: flex;
+            flex-direction: column; justify-content: center;
+            align-items: center; border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border: 8px solid white; box-sizing: border-box;
+        }
+
+        .card-back {
+            background: var(--card-back);
+            background-image: radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .card-back::after { content: "🎁"; font-size: 70px; }
+
+        .card-front {
+            background: white; transform: rotateY(180deg);
+            padding: 25px; text-align: center;
+        }
+        .challenge-text { font-size: 1.3rem; color: #333; font-weight: bold; line-height: 1.4; }
+
+        /* --- Buttons --- */
+        .btn-group { margin-top: 35px; display: flex; flex-direction: column; gap: 12px; width: 280px; }
+        .game-btn {
+            padding: 12px; border-radius: 50px; border: none;
+            background: var(--primary-pink); color: white;
+            font-family: 'Mali'; font-weight: bold; font-size: 1.1rem;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(255,105,180,0.3);
+            transition: 0.2s;
+        }
+        .game-btn:active { transform: scale(0.95); }
+        .game-btn:disabled { background: #d0d0d0; cursor: not-allowed; }
+        .back-btn { background: #999 !important; }
+    </style>
+</head>
+<body>
+
+    <div class="snow-container"></div>
+
+    <div id="instructionOverlay">
+        <div class="modal">
+            <h2>กฎการเล่น 📜</h2>
+            <p>
+                สุ่มได้อะไร <b>ต้องทำตามที่ไพ่เขียน</b><br><br>
+                ⚠️ หากไม่ทำตาม อีกฝ่ายสามารถ<br>
+                <b>"สั่งให้ทำอะไรก็ได้ 1 อย่าง"</b> ทันที!
+            </p>
+            <button class="start-btn" onclick="startGame()">ตกลง ยอมรับเงื่อนไข</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h2 style="color: var(--primary-pink); margin-bottom: 5px;">Challenge Card Game</h2>
+        <div class="counter">เหลือไพ่: <span id="cardCount">14</span> ใบ</div>
+    </div>
+
+    <div class="game-container">
+        <div class="card" id="mainCard" onclick="flipCard()">
+            <div class="card-face card-back"></div>
+            <div class="card-face card-front">
+                <div class="challenge-text" id="challengeDisplay" style="color: var(--primary-pink); font-size: 1.8rem;">
+                    เริ่มเกม!<br>✨🃏✨
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button id="drawBtn" class="game-btn" onclick="drawNewCard()">สุ่มใบต่อไป ✨</button>
+        <button class="game-btn back-btn" onclick="window.location.href='page02.html'">กลับหน้าหลัก</button>
+    </div>
+
+    <script>
+        const allChallenges = [
+            "ถ่ายรูปแฟนลงสตอรี่ บันทึกไฮไล ห้ามลบ ห้ามเอาออก",
+            "จุ๊บแก้มแฟน",
+            "อีกฝ่ายสั่งให้ทำไรก็ได้ 1 อย่าง",
+            "บอกรักโดยไม่ซ้ำกัน 5 ครั้ง",
+            "เปิด 5 แชทที่คุยล่าสุด",
+            "เลี้ยงน้ำ หรือ ขนม",
+            "จ้องตากันห้ามเขิน แพ้ต้องห้องแก้ม",
+            "ชอบตรงไหนของอีกฝ่ายมากที่สุด",
+            "เล่าเรื่องเกี่ยวกับตัวเองที่อีกฝ่ายไม่รู้",
+            "ลงโน๊ต แท็กแฟน เขียนว่า รักแฟน (ห้ามลบ ปล่อย 24 ชม)",
+            "จูบ",
+            "บอก 3 ข้อดีอีกฝ่ายภายใน 5 วินาที",
+            "บอกเรื่องที่คิดว่าจะเป็นปัญหากันในอนาคตถ้าไม่คุยกันเรื่องนี้",
+            "บอกความประทับใจที่สุด 1 เรื่อง"
+        ];
+
+        let remainingCards = [...allChallenges];
+        let gameStarted = false; // เช็คว่าเริ่มสุ่มใบแรกหรือยัง
+        const mainCard = document.getElementById('mainCard');
+        const challengeDisplay = document.getElementById('challengeDisplay');
+        const cardCountDisplay = document.getElementById('cardCount');
+        const drawBtn = document.getElementById('drawBtn');
+
+        function startGame() {
+            document.getElementById('instructionOverlay').style.display = 'none';
+            // ไม่เรียกสุ่มอัตโนมัติ เพื่อให้หน้าไพ่โชว์ "เริ่มเกม" ก่อน
+        }
+
+        function drawNewCard() {
+            if (remainingCards.length === 0) return;
+
+            // ทำให้ไพ่เลื่อนออก (Animation)
+            mainCard.classList.add('swapping');
+
+            setTimeout(() => {
+                mainCard.classList.remove('is-flipped');
+                
+                // สุ่มข้อมูล
+                const randomIndex = Math.floor(Math.random() * remainingCards.length);
+                const currentChallenge = remainingCards[randomIndex];
+                
+                // เปลี่ยนฟอนต์กลับเป็นปกติหลังจากใบ Cover หายไป
+                challengeDisplay.style.fontSize = "1.3rem";
+                challengeDisplay.style.color = "#333";
+                challengeDisplay.innerText = currentChallenge;
+
+                remainingCards.splice(randomIndex, 1);
+                cardCountDisplay.innerText = remainingCards.length;
+                gameStarted = true;
+
+                // ย้ายไพ่ไปรอฝั่งขวา
+                mainCard.style.transition = 'none';
+                mainCard.style.left = '300px';
+
+                // เลื่อนไพ่ใบใหม่เข้า
+                setTimeout(() => {
+                    mainCard.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), left 0.5s ease-out, opacity 0.5s';
+                    mainCard.classList.remove('swapping');
+                    mainCard.style.left = '0';
+                }, 50);
+
+                if (remainingCards.length === 0) {
+                    drawBtn.innerText = "การ์ดหมดแล้วจ้า!";
+                    drawBtn.disabled = true;
+                }
+            }, 500);
+        }
+
+        function flipCard() {
+            // ให้พลิกได้ตลอดเวลา แม้จะเป็นใบ "เริ่มเกม"
+            mainCard.classList.toggle('is-flipped');
+        }
+
+        // --- Snow ---
+        function createSnow() {
+            const container = document.querySelector('.snow-container');
+            if(!container) return;
+            const flake = document.createElement('div');
+            flake.className = 'snow-flake';
+            const size = Math.random() * 5 + 2 + 'px';
+            flake.style.width = size; flake.style.height = size;
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.animationDuration = Math.random() * 10 + 5 + 's';
+            flake.style.opacity = Math.random();
+            container.appendChild(flake);
+            setTimeout(() => { flake.remove(); }, 15000);
+        }
+        setInterval(createSnow, 300);
+    </script>
+</body>
+</html>
